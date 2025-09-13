@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Reparación de PC por Consola</title>
+    <style>
+        :root {
+            --bg-color: #0a0a1a;
+            --panel-bg: #12122a;
+            --text-color: #e0e0ff;
+            --accent-color: #5e5eff;
+            --border-color: #3a3a6a;
+            --header-bg: #1a1a3a;
+        }
+        
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 100, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background-color: var(--header-bg);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        h1 {
+            margin: 0;
+            color: var(--accent-color);
+            font-size: 2.2em;
+            text-shadow: 0 0 10px rgba(94, 94, 255, 0.5);
+        }
+        
+        .subtitle {
+            font-style: italic;
+            color: #a0a0ff;
+            margin-top: 5px;
+        }
+        
+        .intro {
+            padding: 20px;
+            background-color: rgba(26, 26, 58, 0.5);
+            margin: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        
+        .tab-btn:hover {
+            background-color: rgba(94, 94, 255, 0.2);
+        }
+        
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background-color: rgba(26, 26, 58, 0.7);
+            color: var(--accent-color);
+        }
+        
+        tr:hover {
+            background-color: rgba(94, 94, 255, 0.1);
+        }
+        
+        code {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #7cfcff;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .command {
+            font-weight: bold;
+            color: #7cfcff;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #a0a0ff;
+            font-size: 0.9em;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        @media (max-width: 768px) {
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>■ MANUAL AVANZADO DE REPARACIÓN DE PC</h1>
+            <div class="subtitle">POR CONSOLA (Windows CMD/PE) - By Dryuk</div>
+        </header>
+        
+        <div class="intro">
+            Este manual avanzado reúne todos los comandos esenciales y extendidos para la reparación,
+            instalación, diagnóstico y mantenimiento de PCs utilizando únicamente la consola de Windows
+            (CMD/PE). Está diseñado como una guía de campo completa para técnicos que trabajan en
+            entornos sin interfaz gráfica.
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'disk')">Gestión de Discos</button>
+            <button class="tab-btn" onclick="openTab(event, 'boot')">Reparación Arranque</button>
+            <button class="tab-btn" onclick="openTab(event, 'format')">Formateo</button>
+            <button class="tab-btn" onclick="openTab(event, 'network')">Red</button>
+            <button class="tab-btn" onclick="openTab(event, 'drivers')">Controladores</button>
+            <button class="tab-btn" onclick="openTab(event, 'backup')">Copias Seguridad</button>
+            <button class="tab-btn" onclick="openTab(event, 'diagnostic')">Diagnóstico</button>
+            <button class="tab-btn" onclick="openTab(event, 'users')">Usuarios</button>
+            <button class="tab-btn" onclick="openTab(event, 'install')">Instalación Windows</button>
+            <button class="tab-btn" onclick="openTab(event, 'tools')">Herramientas</button>
+        </div>
+        
+        <div id="disk" class="tab-content active">
+            <h2>1. Gestión avanzada de discos (DiskPart)</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>diskpart</code></td>
+                    <td>Inicia la utilidad de gestión de discos DiskPart</td>
+                </tr>
+                <tr>
+                    <td><code>list disk</code></td>
+                    <td>Muestra todos los discos conectados al sistema</td>
+                </tr>
+                <tr>
+                    <td><code>select disk 0</code></td>
+                    <td>Selecciona el disco 0 para operaciones posteriores</td>
+                </tr>
+                <tr>
+                    <td><code>detail disk</code></td>
+                    <td>Muestra detalles del disco seleccionado</td>
+                </tr>
+                <tr>
+                    <td><code>clean all</code></td>
+                    <td>Borra TODA la información del disco (operación segura)</td>
+                </tr>
+                <tr>
+                    <td><code>convert gpt</code></td>
+                    <td>Convierte disco a tabla de particiones GPT</td>
+                </tr>
+                <tr>
+                    <td><code>convert mbr</code></td>
+                    <td>Convierte disco a tabla de particiones MBR</td>
+                </tr>
+                <tr>
+                    <td><code>create partition primary size=51200</code></td>
+                    <td>Crea una partición primaria de 50GB (51200MB)</td>
+                </tr>
+                <tr>
+                    <td><code>create partition extended</code></td>
+                    <td>Crea una partición extendida</td>
+                </tr>
+                <tr>
+                    <td><code>create partition logical</code></td>
+                    <td>Crea una partición lógica</td>
+                </tr>
+                <tr>
+                    <td><code>shrink querymax</code></td>
+                    <td>Muestra espacio libre disponible para reducir</td>
+                </tr>
+                <tr>
+                    <td><code>shrink desired=5000</code></td>
+                    <td>Reduce la partición en 5GB (5000MB)</td>
+                </tr>
+                <tr>
+                    <td><code>extend</code></td>
+                    <td>Extiende la partición seleccionada</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="boot" class="tab-content">
+            <h2>2. Reparación del arranque y sistema (Bootrec, BCD, DISM, SFC)</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>bootrec /fixmbr</code></td>
+                    <td>Repara el MBR (Master Boot Record)</td>
+                </tr>
+                <tr>
+                    <td><code>bootrec /fixboot</code></td>
+                    <td>Escribe un nuevo sector de arranque</td>
+                </tr>
+                <tr>
+                    <td><code>bootrec /scanos</code></td>
+                    <td>Busca instalaciones de Windows en el disco</td>
+                </tr>
+                <tr>
+                    <td><code>bootrec /rebuildbcd</code></td>
+                    <td>Reconstruye el almacén de datos de arranque (BCD)</td>
+                </tr>
+                <tr>
+                    <td><code>bcdboot C:\Windows /s C: /f ALL</code></td>
+                    <td>Restaura los archivos de arranque en la partición</td>
+                </tr>
+                <tr>
+                    <td><code>bcdedit /enum all</code></td>
+                    <td>Enumera todas las entradas del gestor de arranque</td>
+                </tr>
+                <tr>
+                    <td><code>sfc /scannow</code></td>
+                    <td>Comprueba y repara archivos de sistema</td>
+                </tr>
+                <tr>
+                    <td><code>sfc /offbootdir=C:\ /offwindir=C:\Windows /scannow</code></td>
+                    <td>Comprueba y repara archivos de sistema offline</td>
+                </tr>
+                <tr>
+                    <td><code>dism /image:C:\ /cleanup-image /scanhealth</code></td>
+                    <td>Comprueba la imagen de Windows en busca de corrupción</td>
+                </tr>
+                <tr>
+                    <td><code>dism /image:C:\ /cleanup-image /restorehealth</code></td>
+                    <td>Restaura la imagen de Windows usando Windows Update</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="format" class="tab-content">
+            <h2>3. Comandos de formateo y chequeo</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>chkdsk C: /f /r /x</code></td>
+                    <td>Repara errores, sectores defectuosos y fuerza desmontaje</td>
+                </tr>
+                <tr>
+                    <td><code>format E: /fs:ntfs /q</code></td>
+                    <td>Formatea la unidad E: con NTFS (rápido)</td>
+                </tr>
+                <tr>
+                    <td><code>format E: /fs:fat32 /q</code></td>
+                    <td>Formatea la unidad E: con FAT32 (rápido)</td>
+                </tr>
+                <tr>
+                    <td><code>label E: Datos</code></td>
+                    <td>Establece la etiqueta "Datos" para la unidad E:</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="network" class="tab-content">
+            <h2>4. Administración de red (Netsh, IPconfig)</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>ipconfig /all</code></td>
+                    <td>Muestra toda la configuración de red</td>
+                </tr>
+                <tr>
+                    <td><code>ping 8.8.8.8</code></td>
+                    <td>Prueba conectividad con un servidor (DNS de Google)</td>
+                </tr>
+                <tr>
+                    <td><code>tracert google.com</code></td>
+                    <td>Muestra la ruta de paquetes a un destino</td>
+                </tr>
+                <tr>
+                    <td><code>netstat -ano</code></td>
+                    <td>Muestra conexiones de red y puertos abiertos</td>
+                </tr>
+                <tr>
+                    <td><code>netsh interface ipv4 show config</code></td>
+                    <td>Muestra configuración de interfaces de red</td>
+                </tr>
+                <tr>
+                    <td><code>netsh wlan show profiles</code></td>
+                    <td>Muestra perfiles de red WiFi guardados</td>
+                </tr>
+                <tr>
+                    <td><code>netsh wlan show profile WiFiName key=clear</code></td>
+                    <td>Muestra la contraseña de una red WiFi guardada</td>
+                </tr>
+                <tr>
+                    <td><code>netsh interface ip set address "Ethernet" static 192.168.1.100 255.255.255.0 192.168.1.1</code></td>
+                    <td>Configura IP estática para interfaz Ethernet</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="drivers" class="tab-content">
+            <h2>5. Controladores y servicios</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>driverquery /v</code></td>
+                    <td>Lista todos los controladores instalados (modo verbose)</td>
+                </tr>
+                <tr>
+                    <td><code>pnputil /enum-drivers</code></td>
+                    <td>Enumera todos los controladores disponibles</td>
+                </tr>
+                <tr>
+                    <td><code>pnputil /add-driver D:\Drivers\chipset.inf /install</code></td>
+                    <td>Instala un controlador desde un archivo .inf</td>
+                </tr>
+                <tr>
+                    <td><code>sc query type= service</code></td>
+                    <td>Lista todos los servicios del sistema</td>
+                </tr>
+                <tr>
+                    <td><code>sc start wuauserv</code></td>
+                    <td>Inicia el servicio de actualizaciones de Windows</td>
+                </tr>
+                <tr>
+                    <td><code>sc stop wuauserv</code></td>
+                    <td>Detiene el servicio de actualizaciones de Windows</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="backup" class="tab-content">
+            <h2>6. Copias de seguridad y restauración (WBADMIN)</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>wbadmin get versions</code></td>
+                    <td>Muestra las copias de seguridad disponibles</td>
+                </tr>
+                <tr>
+                    <td><code>wbadmin start backup -backupTarget:E: -include:C: -allCritical -quiet</code></td>
+                    <td>Inicia copia de seguridad de C: en E: (modo silencioso)</td>
+                </tr>
+                <tr>
+                    <td><code>wbadmin start recovery -version:05/01/2025-09:00 -itemType:File -items:C:\Users\ -recoveryTarget:D:\</code></td>
+                    <td>Restaura archivos desde copia de seguridad</td>
+                </tr>
+                <tr>
+                    <td><code>wbadmin enable backup -addtarget:F: -schedule:12:00</code></td>
+                    <td>Habilita copias de seguridad programadas a las 12:00 en F:</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="diagnostic" class="tab-content">
+            <h2>7. Diagnóstico de hardware y sistema</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>systeminfo</code></td>
+                    <td>Muestra información detallada del sistema</td>
+                </tr>
+                <tr>
+                    <td><code>tasklist /v</code></td>
+                    <td>Lista todos los procesos en ejecución (detallado)</td>
+                </tr>
+                <tr>
+                    <td><code>taskkill /pid 1234 /f</code></td>
+                    <td>Finaliza proceso por ID (fuerza cierre)</td>
+                </tr>
+                <tr>
+                    <td><code>wevtutil qe System /c:30 /f:text</code></td>
+                    <td>Muestra los últimos 30 eventos del sistema</td>
+                </tr>
+                <tr>
+                    <td><code>wmic cpu get name,NumberOfCores,NumberOfLogicalProcessors</code></td>
+                    <td>Muestra información del procesador</td>
+                </tr>
+                <tr>
+                    <td><code>wmic memorychip get capacity,manufacturer,partnumber,speed</code></td>
+                    <td>Muestra información de la memoria RAM</td>
+                </tr>
+                <tr>
+                    <td><code>wmic diskdrive get model,size,status</code></td>
+                    <td>Muestra información de los discos duros</td>
+                </tr>
+                <tr>
+                    <td><code>wmic nic get name,macaddress</code></td>
+                    <td>Muestra información de las interfaces de red</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="users" class="tab-content">
+            <h2>8. Usuarios y seguridad</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>net user</code></td>
+                    <td>Lista todos los usuarios del sistema</td>
+                </tr>
+                <tr>
+                    <td><code>net user administrador /active:yes</code></td>
+                    <td>Activa la cuenta de administrador</td>
+                </tr>
+                <tr>
+                    <td><code>net user NuevoUser password /add</code></td>
+                    <td>Crea un nuevo usuario con contraseña</td>
+                </tr>
+                <tr>
+                    <td><code>net localgroup administradores NuevoUser /add</code></td>
+                    <td>Agrega usuario al grupo de administradores</td>
+                </tr>
+                <tr>
+                    <td><code>net accounts /maxpwage:unlimited</code></td>
+                    <td>Establece que las contraseñas no expiren</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="install" class="tab-content">
+            <h2>9. Preparación e instalación de Windows (PE Mode)</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>dism /apply-image /imagefile:D:\sources\install.wim /index:1 /applydir:C:\</code></td>
+                    <td>Aplica imagen de Windows desde archivo WIM</td>
+                </tr>
+                <tr>
+                    <td><code>bcdboot C:\Windows /s C: /f ALL</code></td>
+                    <td>Crea los archivos de arranque para el sistema</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div id="tools" class="tab-content">
+            <h2>10. Herramientas útiles incluidas</h2>
+            <table>
+                <tr>
+                    <th>Comando</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>notepad.exe</code></td>
+                    <td>Abre el bloc de notas para explorar archivos</td>
+                </tr>
+                <tr>
+                    <td><code>regedit.exe</code></td>
+                    <td>Abre el editor del registro de Windows</td>
+                </tr>
+                <tr>
+                    <td><code>msconfig</code></td>
+                    <td>Abre la configuración de arranque del sistema</td>
+                </tr>
+                <tr>
+                    <td><code>taskmgr</code></td>
+                    <td>Abre el administrador de tareas (si está disponible)</td>
+                </tr>
+            </table>
+            
+            <h2>11. Herramientas externas recomendadas</h2>
+            <table>
+                <tr>
+                    <th>Herramienta</th>
+                    <th>Función</th>
+                </tr>
+                <tr>
+                    <td><code>testdisk</code></td>
+                    <td>Potente herramienta para recuperar particiones</td>
+                </tr>
+                <tr>
+                    <td><code>photorec</code></td>
+                    <td>Herramienta para recuperar archivos eliminados</td>
+                </tr>
+                <tr>
+                    <td><code>chntpw</code></td>
+                    <td>Utilidad para resetear contraseñas de Windows</td>
+                </tr>
+                <tr>
+                    <td><code>ntfsfix</code></td>
+                    <td>Repara volúmenes NTFS (desde entornos Linux/LiveCD)</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="footer">
+            Manual Avanzado de Reparación de PC por Consola - By Dryuk | Para uso técnico
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabContent, tabBtn;
+            
+            // Ocultar todos los contenidos de pestañas
+            tabContent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabContent.length; i++) {
+                tabContent[i].classList.remove("active");
+            }
+            
+            // Desactivar todos los botones de pestañas
+            tabBtn = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tabBtn.length; i++) {
+                tabBtn[i].classList.remove("active");
+            }
+            
+            // Mostrar la pestaña actual y activar el botón
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>
